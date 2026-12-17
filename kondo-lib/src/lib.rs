@@ -34,6 +34,7 @@ const FILE_PODFILE: &str = "Podfile";
 const FILE_DUNE_PROJECT: &str = "dune-project";
 const FILE_REBAR_CONFIG: &str = "rebar.config";
 const FILE_GLEAM_TOML: &str = "gleam.toml";
+const FILE_GEMFILE: &str = "Gemfile";
 
 const PROJECT_CARGO_DIRS: [&str; 2] = ["target", ".xwin-cache"];
 const PROJECT_NODE_DIRS: [&str; 12] = [
@@ -116,6 +117,7 @@ const PROJECT_COCOAPODS_DIRS: [&str; 1] = ["Pods"];
 const PROJECT_DUNE_DIRS: [&str; 2] = ["_build", "_opam"];
 const PROJECT_REBAR_DIRS: [&str; 1] = ["_build"];
 const PROJECT_GLEAM_DIRS: [&str; 1] = ["build"];
+const PROJECT_BUNDLER_DIRS: [&str; 1] = ["vendor/bundle"];
 
 const PROJECT_CARGO_NAME: &str = "Cargo";
 const PROJECT_NODE_NAME: &str = "Node";
@@ -144,6 +146,7 @@ const PROJECT_COCOAPODS_NAME: &str = "CocoaPods";
 const PROJECT_DUNE_NAME: &str = "Dune";
 const PROJECT_REBAR_NAME: &str = "Rebar3";
 const PROJECT_GLEAM_NAME: &str = "Gleam";
+const PROJECT_BUNDLER_NAME: &str = "Bundler";
 
 #[derive(Debug, Clone)]
 pub enum ProjectType {
@@ -174,6 +177,7 @@ pub enum ProjectType {
     Dune,
     Rebar,
     Gleam,
+    Bundler,
 }
 
 #[derive(Debug, Clone)]
@@ -224,6 +228,7 @@ impl Project {
             ProjectType::Dune => &PROJECT_DUNE_DIRS,
             ProjectType::Rebar => &PROJECT_REBAR_DIRS,
             ProjectType::Gleam => &PROJECT_GLEAM_DIRS,
+            ProjectType::Bundler => &PROJECT_BUNDLER_DIRS,
         }
     }
 
@@ -346,6 +351,7 @@ impl Project {
             ProjectType::Dune => PROJECT_DUNE_NAME,
             ProjectType::Rebar => PROJECT_REBAR_NAME,
             ProjectType::Gleam => PROJECT_GLEAM_NAME,
+            ProjectType::Bundler => PROJECT_BUNDLER_NAME,
         }
     }
 
@@ -459,6 +465,7 @@ impl Iterator for ProjectIter {
                     FILE_DUNE_PROJECT => Some(ProjectType::Dune),
                     FILE_REBAR_CONFIG => Some(ProjectType::Rebar),
                     FILE_GLEAM_TOML => Some(ProjectType::Gleam),
+                    FILE_GEMFILE => Some(ProjectType::Bundler),
                     file_name if file_name.ends_with(FILE_UNREAL_SUFFIX) => {
                         Some(ProjectType::Unreal)
                     }
@@ -598,6 +605,7 @@ pub fn clean(project_path: &str) -> Result<(), Box<dyn error::Error>> {
                 FILE_DUNE_PROJECT => Some(ProjectType::Dune),
                 FILE_REBAR_CONFIG => Some(ProjectType::Rebar),
                 FILE_GLEAM_TOML => Some(ProjectType::Gleam),
+                FILE_GEMFILE => Some(ProjectType::Bundler),
                 _ => None,
             };
             if let Some(project_type) = p_type {
