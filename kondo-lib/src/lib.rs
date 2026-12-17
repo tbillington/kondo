@@ -33,7 +33,20 @@ const FILE_PROJECT_TURBOREPO: &str = "turbo.json";
 const FILE_PODFILE: &str = "Podfile";
 
 const PROJECT_CARGO_DIRS: [&str; 2] = ["target", ".xwin-cache"];
-const PROJECT_NODE_DIRS: [&str; 2] = ["node_modules", ".angular"];
+const PROJECT_NODE_DIRS: [&str; 12] = [
+    "node_modules",
+    ".angular",
+    ".next",
+    ".nuxt",
+    ".output",
+    ".svelte-kit",
+    ".astro",
+    ".docusaurus",
+    ".parcel-cache",
+    ".vite",
+    "coverage",
+    ".nyc_output",
+];
 const PROJECT_REACT_NATIVE_DIRS: [&str; 8] = [
     "node_modules",
     "android/build",
