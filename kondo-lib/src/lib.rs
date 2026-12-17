@@ -37,6 +37,8 @@ const FILE_GLEAM_TOML: &str = "gleam.toml";
 const FILE_GEMFILE: &str = "Gemfile";
 const FILE_CDK_JSON: &str = "cdk.json";
 const FILE_SAM_CONFIG: &str = "samconfig.toml";
+const FILE_SERVERLESS_YML: &str = "serverless.yml";
+const FILE_SERVERLESS_YAML: &str = "serverless.yaml";
 
 const PROJECT_CARGO_DIRS: [&str; 2] = ["target", ".xwin-cache"];
 const PROJECT_NODE_DIRS: [&str; 12] = [
@@ -122,6 +124,7 @@ const PROJECT_GLEAM_DIRS: [&str; 1] = ["build"];
 const PROJECT_BUNDLER_DIRS: [&str; 1] = ["vendor/bundle"];
 const PROJECT_CDK_DIRS: [&str; 1] = ["cdk.out"];
 const PROJECT_SAM_DIRS: [&str; 1] = [".aws-sam"];
+const PROJECT_SERVERLESS_DIRS: [&str; 1] = [".serverless"];
 
 const PROJECT_CARGO_NAME: &str = "Cargo";
 const PROJECT_NODE_NAME: &str = "Node";
@@ -153,6 +156,7 @@ const PROJECT_GLEAM_NAME: &str = "Gleam";
 const PROJECT_BUNDLER_NAME: &str = "Bundler";
 const PROJECT_CDK_NAME: &str = "AWS CDK";
 const PROJECT_SAM_NAME: &str = "AWS SAM";
+const PROJECT_SERVERLESS_NAME: &str = "Serverless";
 
 #[derive(Debug, Clone)]
 pub enum ProjectType {
@@ -186,6 +190,7 @@ pub enum ProjectType {
     Bundler,
     Cdk,
     Sam,
+    Serverless,
 }
 
 #[derive(Debug, Clone)]
@@ -239,6 +244,7 @@ impl Project {
             ProjectType::Bundler => &PROJECT_BUNDLER_DIRS,
             ProjectType::Cdk => &PROJECT_CDK_DIRS,
             ProjectType::Sam => &PROJECT_SAM_DIRS,
+            ProjectType::Serverless => &PROJECT_SERVERLESS_DIRS,
         }
     }
 
@@ -364,6 +370,7 @@ impl Project {
             ProjectType::Bundler => PROJECT_BUNDLER_NAME,
             ProjectType::Cdk => PROJECT_CDK_NAME,
             ProjectType::Sam => PROJECT_SAM_NAME,
+            ProjectType::Serverless => PROJECT_SERVERLESS_NAME,
         }
     }
 
@@ -480,6 +487,7 @@ impl Iterator for ProjectIter {
                     FILE_GEMFILE => Some(ProjectType::Bundler),
                     FILE_CDK_JSON => Some(ProjectType::Cdk),
                     FILE_SAM_CONFIG => Some(ProjectType::Sam),
+                    FILE_SERVERLESS_YML | FILE_SERVERLESS_YAML => Some(ProjectType::Serverless),
                     file_name if file_name.ends_with(FILE_UNREAL_SUFFIX) => {
                         Some(ProjectType::Unreal)
                     }
@@ -622,6 +630,7 @@ pub fn clean(project_path: &str) -> Result<(), Box<dyn error::Error>> {
                 FILE_GEMFILE => Some(ProjectType::Bundler),
                 FILE_CDK_JSON => Some(ProjectType::Cdk),
                 FILE_SAM_CONFIG => Some(ProjectType::Sam),
+                FILE_SERVERLESS_YML | FILE_SERVERLESS_YAML => Some(ProjectType::Serverless),
                 _ => None,
             };
             if let Some(project_type) = p_type {
