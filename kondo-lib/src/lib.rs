@@ -31,6 +31,7 @@ const FILE_FSPROJ_SUFFIX: &str = ".fsproj";
 const FILE_TERRAFORM_HCL: &str = ".terraform.lock.hcl";
 const FILE_PROJECT_TURBOREPO: &str = "turbo.json";
 const FILE_PODFILE: &str = "Podfile";
+const FILE_DUNE_PROJECT: &str = "dune-project";
 
 const PROJECT_CARGO_DIRS: [&str; 2] = ["target", ".xwin-cache"];
 const PROJECT_NODE_DIRS: [&str; 12] = [
@@ -110,6 +111,7 @@ const PROJECT_DOTNET_DIRS: [&str; 2] = ["bin", "obj"];
 const PROJECT_TURBOREPO_DIRS: [&str; 1] = [".turbo"];
 const PROJECT_TERRAFORM_DIRS: [&str; 1] = [".terraform"];
 const PROJECT_COCOAPODS_DIRS: [&str; 1] = ["Pods"];
+const PROJECT_DUNE_DIRS: [&str; 2] = ["_build", "_opam"];
 
 const PROJECT_CARGO_NAME: &str = "Cargo";
 const PROJECT_NODE_NAME: &str = "Node";
@@ -135,6 +137,7 @@ const PROJECT_DOTNET_NAME: &str = ".NET";
 const PROJECT_TURBOREPO_NAME: &str = "Turborepo";
 const PROJECT_TERRAFORM_NAME: &str = "Terraform";
 const PROJECT_COCOAPODS_NAME: &str = "CocoaPods";
+const PROJECT_DUNE_NAME: &str = "Dune";
 
 #[derive(Debug, Clone)]
 pub enum ProjectType {
@@ -162,6 +165,7 @@ pub enum ProjectType {
     Turborepo,
     Terraform,
     Cocoapods,
+    Dune,
 }
 
 #[derive(Debug, Clone)]
@@ -209,6 +213,7 @@ impl Project {
             ProjectType::Turborepo => &PROJECT_TURBOREPO_DIRS,
             ProjectType::Terraform => &PROJECT_TERRAFORM_DIRS,
             ProjectType::Cocoapods => &PROJECT_COCOAPODS_DIRS,
+            ProjectType::Dune => &PROJECT_DUNE_DIRS,
         }
     }
 
@@ -328,6 +333,7 @@ impl Project {
             ProjectType::Turborepo => PROJECT_TURBOREPO_NAME,
             ProjectType::Terraform => PROJECT_TERRAFORM_NAME,
             ProjectType::Cocoapods => PROJECT_COCOAPODS_NAME,
+            ProjectType::Dune => PROJECT_DUNE_NAME,
         }
     }
 
@@ -438,6 +444,7 @@ impl Iterator for ProjectIter {
                     FILE_PROJECT_TURBOREPO => Some(ProjectType::Turborepo),
                     FILE_TERRAFORM_HCL => Some(ProjectType::Terraform),
                     FILE_PODFILE => Some(ProjectType::Cocoapods),
+                    FILE_DUNE_PROJECT => Some(ProjectType::Dune),
                     file_name if file_name.ends_with(FILE_UNREAL_SUFFIX) => {
                         Some(ProjectType::Unreal)
                     }
@@ -574,6 +581,7 @@ pub fn clean(project_path: &str) -> Result<(), Box<dyn error::Error>> {
                 FILE_GODOT_4_PROJECT => Some(ProjectType::Godot4),
                 FILE_TERRAFORM_HCL => Some(ProjectType::Terraform),
                 FILE_PODFILE => Some(ProjectType::Cocoapods),
+                FILE_DUNE_PROJECT => Some(ProjectType::Dune),
                 _ => None,
             };
             if let Some(project_type) = p_type {
