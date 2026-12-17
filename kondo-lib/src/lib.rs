@@ -31,9 +31,33 @@ const FILE_FSPROJ_SUFFIX: &str = ".fsproj";
 const FILE_TERRAFORM_HCL: &str = ".terraform.lock.hcl";
 const FILE_PROJECT_TURBOREPO: &str = "turbo.json";
 const FILE_PODFILE: &str = "Podfile";
+const FILE_DUNE_PROJECT: &str = "dune-project";
+const FILE_REBAR_CONFIG: &str = "rebar.config";
+const FILE_GLEAM_TOML: &str = "gleam.toml";
+const FILE_GEMFILE: &str = "Gemfile";
+const FILE_CDK_JSON: &str = "cdk.json";
+const FILE_SAM_CONFIG: &str = "samconfig.toml";
+const FILE_SERVERLESS_YML: &str = "serverless.yml";
+const FILE_SERVERLESS_YAML: &str = "serverless.yaml";
+const FILE_RPROJ_SUFFIX: &str = ".Rproj";
+const FILE_FLAKE_NIX: &str = "flake.nix";
+const FILE_ENVRC: &str = ".envrc";
 
 const PROJECT_CARGO_DIRS: [&str; 2] = ["target", ".xwin-cache"];
-const PROJECT_NODE_DIRS: [&str; 2] = ["node_modules", ".angular"];
+const PROJECT_NODE_DIRS: [&str; 12] = [
+    "node_modules",
+    ".angular",
+    ".next",
+    ".nuxt",
+    ".output",
+    ".svelte-kit",
+    ".astro",
+    ".docusaurus",
+    ".parcel-cache",
+    ".vite",
+    "coverage",
+    ".nyc_output",
+];
 const PROJECT_REACT_NATIVE_DIRS: [&str; 8] = [
     "node_modules",
     "android/build",
@@ -55,9 +79,9 @@ const PROJECT_UNITY_DIRS: [&str; 7] = [
 ];
 const PROJECT_STACK_DIRS: [&str; 1] = [".stack-work"];
 const PROJECT_CABAL_DIRS: [&str; 1] = ["dist-newstyle"];
-const PROJECT_SBT_DIRS: [&str; 2] = ["target", "project/target"];
+const PROJECT_SBT_DIRS: [&str; 5] = ["target", "project/target", ".bloop", ".metals", ".bsp"];
 const PROJECT_MVN_DIRS: [&str; 1] = ["target"];
-const PROJECT_GRADLE_DIRS: [&str; 2] = ["build", ".gradle"];
+const PROJECT_GRADLE_DIRS: [&str; 4] = ["build", ".gradle", ".kotlin", ".cxx"];
 const PROJECT_CMAKE_DIRS: [&str; 3] = ["build", "cmake-build-debug", "cmake-build-release"];
 const PROJECT_UNREAL_DIRS: [&str; 5] = [
     "Binaries",
@@ -67,7 +91,8 @@ const PROJECT_UNREAL_DIRS: [&str; 5] = [
     "Intermediate",
 ];
 const PROJECT_JUPYTER_DIRS: [&str; 1] = [".ipynb_checkpoints"];
-const PROJECT_PYTHON_DIRS: [&str; 7] = [
+const PROJECT_PYTHON_DIRS: [&str; 11] = [
+    ".hypothesis",
     ".mypy_cache",
     ".nox",
     ".pytest_cache",
@@ -75,6 +100,9 @@ const PROJECT_PYTHON_DIRS: [&str; 7] = [
     ".tox",
     "__pycache__",
     "__pypackages__",
+    ".pyre",
+    ".pytype",
+    "htmlcov",
 ];
 const PROJECT_PIXI_DIRS: [&str; 1] = [".pixi"];
 const PROJECT_COMPOSER_DIRS: [&str; 1] = ["vendor"];
@@ -84,7 +112,8 @@ const PROJECT_PUB_DIRS: [&str; 4] = [
     "linux/flutter/ephemeral",
     "windows/flutter/ephemeral",
 ];
-const PROJECT_ELIXIR_DIRS: [&str; 4] = ["_build", ".elixir-tools", ".elixir_ls", ".lexical"];
+const PROJECT_ELIXIR_DIRS: [&str; 5] =
+    ["_build", "deps", ".elixir-tools", ".elixir_ls", ".lexical"];
 const PROJECT_SWIFT_DIRS: [&str; 2] = [".build", ".swiftpm"];
 const PROJECT_ZIG_DIRS: [&str; 3] = ["zig-cache", ".zig-cache", "zig-out"];
 const PROJECT_GODOT_4_DIRS: [&str; 1] = [".godot"];
@@ -92,6 +121,15 @@ const PROJECT_DOTNET_DIRS: [&str; 2] = ["bin", "obj"];
 const PROJECT_TURBOREPO_DIRS: [&str; 1] = [".turbo"];
 const PROJECT_TERRAFORM_DIRS: [&str; 1] = [".terraform"];
 const PROJECT_COCOAPODS_DIRS: [&str; 1] = ["Pods"];
+const PROJECT_DUNE_DIRS: [&str; 2] = ["_build", "_opam"];
+const PROJECT_REBAR_DIRS: [&str; 1] = ["_build"];
+const PROJECT_GLEAM_DIRS: [&str; 1] = ["build"];
+const PROJECT_BUNDLER_DIRS: [&str; 1] = ["vendor/bundle"];
+const PROJECT_CDK_DIRS: [&str; 1] = ["cdk.out"];
+const PROJECT_SAM_DIRS: [&str; 1] = [".aws-sam"];
+const PROJECT_SERVERLESS_DIRS: [&str; 1] = [".serverless"];
+const PROJECT_R_DIRS: [&str; 2] = [".Rproj.user", "renv/library"];
+const PROJECT_NIX_DIRS: [&str; 1] = [".direnv"];
 
 const PROJECT_CARGO_NAME: &str = "Cargo";
 const PROJECT_NODE_NAME: &str = "Node";
@@ -117,6 +155,15 @@ const PROJECT_DOTNET_NAME: &str = ".NET";
 const PROJECT_TURBOREPO_NAME: &str = "Turborepo";
 const PROJECT_TERRAFORM_NAME: &str = "Terraform";
 const PROJECT_COCOAPODS_NAME: &str = "CocoaPods";
+const PROJECT_DUNE_NAME: &str = "Dune";
+const PROJECT_REBAR_NAME: &str = "Rebar3";
+const PROJECT_GLEAM_NAME: &str = "Gleam";
+const PROJECT_BUNDLER_NAME: &str = "Bundler";
+const PROJECT_CDK_NAME: &str = "AWS CDK";
+const PROJECT_SAM_NAME: &str = "AWS SAM";
+const PROJECT_SERVERLESS_NAME: &str = "Serverless";
+const PROJECT_R_NAME: &str = "R";
+const PROJECT_NIX_NAME: &str = "Nix";
 
 #[derive(Debug, Clone)]
 pub enum ProjectType {
@@ -144,6 +191,15 @@ pub enum ProjectType {
     Turborepo,
     Terraform,
     Cocoapods,
+    Dune,
+    Rebar,
+    Gleam,
+    Bundler,
+    Cdk,
+    Sam,
+    Serverless,
+    R,
+    Nix,
 }
 
 #[derive(Debug, Clone)]
@@ -191,6 +247,15 @@ impl Project {
             ProjectType::Turborepo => &PROJECT_TURBOREPO_DIRS,
             ProjectType::Terraform => &PROJECT_TERRAFORM_DIRS,
             ProjectType::Cocoapods => &PROJECT_COCOAPODS_DIRS,
+            ProjectType::Dune => &PROJECT_DUNE_DIRS,
+            ProjectType::Rebar => &PROJECT_REBAR_DIRS,
+            ProjectType::Gleam => &PROJECT_GLEAM_DIRS,
+            ProjectType::Bundler => &PROJECT_BUNDLER_DIRS,
+            ProjectType::Cdk => &PROJECT_CDK_DIRS,
+            ProjectType::Sam => &PROJECT_SAM_DIRS,
+            ProjectType::Serverless => &PROJECT_SERVERLESS_DIRS,
+            ProjectType::R => &PROJECT_R_DIRS,
+            ProjectType::Nix => &PROJECT_NIX_DIRS,
         }
     }
 
@@ -310,6 +375,15 @@ impl Project {
             ProjectType::Turborepo => PROJECT_TURBOREPO_NAME,
             ProjectType::Terraform => PROJECT_TERRAFORM_NAME,
             ProjectType::Cocoapods => PROJECT_COCOAPODS_NAME,
+            ProjectType::Dune => PROJECT_DUNE_NAME,
+            ProjectType::Rebar => PROJECT_REBAR_NAME,
+            ProjectType::Gleam => PROJECT_GLEAM_NAME,
+            ProjectType::Bundler => PROJECT_BUNDLER_NAME,
+            ProjectType::Cdk => PROJECT_CDK_NAME,
+            ProjectType::Sam => PROJECT_SAM_NAME,
+            ProjectType::Serverless => PROJECT_SERVERLESS_NAME,
+            ProjectType::R => PROJECT_R_NAME,
+            ProjectType::Nix => PROJECT_NIX_NAME,
         }
     }
 
@@ -388,6 +462,9 @@ impl Iterator for ProjectIter {
                 Err(e) => return Some(Err(Red::IOError(e))),
                 Ok(rd) => rd,
             };
+            // Nix markers usually sit next to another project's marker, so they
+            // only count when no other project type matches this directory
+            let mut nix_fallback = false;
             // intentionally ignoring errors while iterating the ReadDir
             // can't return them because we'll lose the context of where we are
             for dir_entry in rd
@@ -420,6 +497,18 @@ impl Iterator for ProjectIter {
                     FILE_PROJECT_TURBOREPO => Some(ProjectType::Turborepo),
                     FILE_TERRAFORM_HCL => Some(ProjectType::Terraform),
                     FILE_PODFILE => Some(ProjectType::Cocoapods),
+                    FILE_DUNE_PROJECT => Some(ProjectType::Dune),
+                    FILE_REBAR_CONFIG => Some(ProjectType::Rebar),
+                    FILE_GLEAM_TOML => Some(ProjectType::Gleam),
+                    FILE_GEMFILE => Some(ProjectType::Bundler),
+                    FILE_CDK_JSON => Some(ProjectType::Cdk),
+                    FILE_SAM_CONFIG => Some(ProjectType::Sam),
+                    FILE_SERVERLESS_YML | FILE_SERVERLESS_YAML => Some(ProjectType::Serverless),
+                    file_name if file_name.ends_with(FILE_RPROJ_SUFFIX) => Some(ProjectType::R),
+                    FILE_FLAKE_NIX | FILE_ENVRC => {
+                        nix_fallback = true;
+                        None
+                    }
                     file_name if file_name.ends_with(FILE_UNREAL_SUFFIX) => {
                         Some(ProjectType::Unreal)
                     }
@@ -450,6 +539,14 @@ impl Iterator for ProjectIter {
                         path: entry.path().to_path_buf(),
                     }));
                 }
+            }
+            if nix_fallback {
+                // no skip_current_dir: a flake at a repository root often
+                // contains other projects that should still be found
+                return Some(Ok(Project {
+                    project_type: ProjectType::Nix,
+                    path: entry.path().to_path_buf(),
+                }));
             }
         }
     }
@@ -556,6 +653,13 @@ pub fn clean(project_path: &str) -> Result<(), Box<dyn error::Error>> {
                 FILE_GODOT_4_PROJECT => Some(ProjectType::Godot4),
                 FILE_TERRAFORM_HCL => Some(ProjectType::Terraform),
                 FILE_PODFILE => Some(ProjectType::Cocoapods),
+                FILE_DUNE_PROJECT => Some(ProjectType::Dune),
+                FILE_REBAR_CONFIG => Some(ProjectType::Rebar),
+                FILE_GLEAM_TOML => Some(ProjectType::Gleam),
+                FILE_GEMFILE => Some(ProjectType::Bundler),
+                FILE_CDK_JSON => Some(ProjectType::Cdk),
+                FILE_SAM_CONFIG => Some(ProjectType::Sam),
+                FILE_SERVERLESS_YML | FILE_SERVERLESS_YAML => Some(ProjectType::Serverless),
                 _ => None,
             };
             if let Some(project_type) = p_type {
@@ -565,6 +669,15 @@ pub fn clean(project_path: &str) -> Result<(), Box<dyn error::Error>> {
                 });
             }
             None
+        })
+        .or_else(|| {
+            let path = Path::new(project_path);
+            (dir_contains_file(path, FILE_FLAKE_NIX) || dir_contains_file(path, FILE_ENVRC)).then(
+                || Project {
+                    project_type: ProjectType::Nix,
+                    path: project_path.into(),
+                },
+            )
         });
 
     if let Some(project) = project {

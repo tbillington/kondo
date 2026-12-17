@@ -47,6 +47,19 @@ Excellent if
 <a href="https://developer.hashicorp.com/terraform">Terraform</a>
 <a href="https://reactnative.dev/">React Native</a>
 </p>
+<p align="center">
+<a href="https://dune.build/">Dune</a> (OCaml),
+<a href="https://rebar3.org/">Rebar3</a> (Erlang),
+<a href="https://gleam.run/">Gleam</a>,
+<a href="https://bundler.io/">Bundler</a> (Ruby),
+<a href="https://www.r-project.org/">R</a>
+</p>
+<p align="center">
+<a href="https://aws.amazon.com/cdk/">AWS CDK</a>,
+<a href="https://aws.amazon.com/serverless/sam/">AWS SAM</a>,
+<a href="https://www.serverless.com/">Serverless Framework</a>,
+<a href="https://nixos.org/">Nix</a> (direnv)
+</p>
 
 <img width="972" alt="kondo cli cleaning projects" src="https://user-images.githubusercontent.com/2771466/222950622-475bc6cc-7b91-47c2-86b2-5948bee4fe8e.png">
 
