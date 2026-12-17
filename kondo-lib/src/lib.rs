@@ -80,7 +80,8 @@ const PROJECT_UNREAL_DIRS: [&str; 5] = [
     "Intermediate",
 ];
 const PROJECT_JUPYTER_DIRS: [&str; 1] = [".ipynb_checkpoints"];
-const PROJECT_PYTHON_DIRS: [&str; 7] = [
+const PROJECT_PYTHON_DIRS: [&str; 11] = [
+    ".hypothesis",
     ".mypy_cache",
     ".nox",
     ".pytest_cache",
@@ -88,6 +89,9 @@ const PROJECT_PYTHON_DIRS: [&str; 7] = [
     ".tox",
     "__pycache__",
     "__pypackages__",
+    ".pyre",
+    ".pytype",
+    "htmlcov",
 ];
 const PROJECT_PIXI_DIRS: [&str; 1] = [".pixi"];
 const PROJECT_COMPOSER_DIRS: [&str; 1] = ["vendor"];
