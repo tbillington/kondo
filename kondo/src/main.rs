@@ -169,13 +169,12 @@ fn discover(
         .filter(|p| ignored_dirs.iter().all(|i| !p.path.starts_with(i)))
     {
         let artifact_dir_sizes: Vec<_> = project
-            .artifact_dirs()
-            .iter()
-            .copied()
+            .artifact_paths(scan_options, ignored_dirs)
+            .into_iter()
             .filter_map(
-                |dir| match dir_size(&project.path.join(dir), scan_options) {
+                |dir| match dir_size(&project.path.join(&dir), scan_options) {
                     0 => None,
-                    size => Some((dir.to_owned(), size)),
+                    size => Some((dir.to_string_lossy().into_owned(), size)),
                 },
             )
             .collect();
@@ -215,11 +214,15 @@ fn discover(
     }
 }
 
-fn process_deletes(project_recv: Receiver<DeleteData>) -> Vec<(Project, u64)> {
+fn process_deletes(
+    project_recv: Receiver<DeleteData>,
+    options: &ScanOptions,
+    ignored: &[PathBuf],
+) -> Vec<(Project, u64)> {
     project_recv
         .into_iter()
         .map(|(project, artifact_bytes)| {
-            project.clean();
+            project.clean_with_options(options, ignored);
             (project, artifact_bytes)
         })
         .collect()
@@ -244,7 +247,7 @@ fn interactive_prompt(
         if quiet == 0 {
             println!(
                 "{} {} project {last_modified}",
-                &project.name(),
+                project.name(),
                 project.type_name(),
             );
             for (dir, size) in artifact_dirs {
@@ -362,6 +365,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             .collect::<Result<Vec<_>, _>>()?
     };
 
+    let delete_options = scan_options.clone();
+    let delete_ignored = ignored_dirs.clone();
     std::thread::spawn(move || {
         discover(
             dirs,
@@ -372,7 +377,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         );
     });
 
-    let delete_handle = std::thread::spawn(move || process_deletes(proj_delete_recv));
+    let delete_handle = std::thread::spawn(move || {
+        process_deletes(proj_delete_recv, &delete_options, &delete_ignored)
+    });
 
     let (total_projects, total_bytes) = interactive_prompt(
         proj_discover_recv,

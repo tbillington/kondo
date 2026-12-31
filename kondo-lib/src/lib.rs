@@ -198,10 +198,55 @@ impl Project {
         self.path.to_string_lossy()
     }
 
-    pub fn size(&self, options: &ScanOptions) -> u64 {
-        self.artifact_dirs()
+    /// Relative artifact paths, including caches below Python packages.
+    pub fn artifact_paths(
+        &self,
+        options: &ScanOptions,
+        ignored: &[path::PathBuf],
+    ) -> Vec<path::PathBuf> {
+        let mut paths: Vec<_> = self
+            .artifact_dirs()
             .iter()
-            .copied()
+            .map(path::PathBuf::from)
+            .collect();
+        if matches!(self.project_type, ProjectType::Python) {
+            let top_level_count = paths.len();
+            // Never descend through links to discover additional deletion targets.
+            let mut walk = walkdir::WalkDir::new(&self.path)
+                .min_depth(1)
+                .same_file_system(options.same_file_system)
+                .into_iter();
+            while let Some(entry) = walk.next() {
+                let Ok(entry) = entry else { continue };
+                if !entry.file_type().is_dir() {
+                    continue;
+                }
+                let relative = entry.path().strip_prefix(&self.path).unwrap();
+                if is_hidden(&entry)
+                    || (entry.depth() == 1
+                        && paths[..top_level_count].iter().any(|dir| dir == relative))
+                    || ignored.iter().any(|dir| entry.path().starts_with(dir))
+                    || entry.path().join("pyvenv.cfg").is_file()
+                {
+                    walk.skip_current_dir();
+                } else if entry.file_name() == "__pycache__" {
+                    paths.push(relative.to_owned());
+                    walk.skip_current_dir();
+                }
+            }
+        }
+        paths.retain(|p| {
+            let path = self.path.join(p);
+            !ignored
+                .iter()
+                .any(|dir| path.starts_with(dir) || dir.starts_with(&path))
+        });
+        paths
+    }
+
+    pub fn size(&self, options: &ScanOptions) -> u64 {
+        self.artifact_paths(options, &[])
+            .iter()
             .map(|p| dir_size(&self.path.join(p), options))
             .sum()
     }
@@ -272,6 +317,25 @@ impl Project {
             }
         }
 
+        if matches!(self.project_type, ProjectType::Python) {
+            for path in self
+                .artifact_paths(options, &[])
+                .into_iter()
+                .filter(|p| p.components().count() > 1)
+            {
+                let size = dir_size(&self.path.join(&path), options);
+                // The top-level directory already includes its nested caches.
+                if let Some((_, parent_size, _)) =
+                    dirs.iter_mut().find(|(name, _, _)| path.starts_with(name))
+                {
+                    *parent_size = parent_size.saturating_sub(size);
+                    non_artifact_size = non_artifact_size.saturating_sub(size);
+                }
+                artifact_size += size;
+                dirs.push((path.to_string_lossy().into_owned(), size, true));
+            }
+        }
+
         ProjectSize {
             artifact_size,
             non_artifact_size,
@@ -315,10 +379,13 @@ impl Project {
 
     /// Deletes the project's artifact directories and their contents
     pub fn clean(&self) {
+        self.clean_with_options(&ScanOptions::default(), &[]);
+    }
+
+    pub fn clean_with_options(&self, options: &ScanOptions, ignored: &[path::PathBuf]) {
         for artifact_dir in self
-            .artifact_dirs()
-            .iter()
-            .copied()
+            .artifact_paths(options, ignored)
+            .into_iter()
             .map(|ad| self.path.join(ad))
             .filter(|ad| ad.exists())
         {
@@ -479,7 +546,7 @@ fn is_react_native_project(path: &Path) -> bool {
     dir_contains_subdir(path, "ios") || dir_contains_subdir(path, "android")
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct ScanOptions {
     pub follow_symlinks: bool,
     pub same_file_system: bool,
